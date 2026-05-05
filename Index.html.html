@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Inventory">
+<meta name="theme-color" content="#0a0a12">
+<title>Inventory · Advanced</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Inventory","short_name":"Inventory","start_url":".","display":"standalone","background_color":"%230a0a12","theme_color":"%230a0a12","icons":[]}'>
+<style>
+  /* ============================================================
+     ADVANCED — dark glassmorphism, neon accents, animated bg.
+     Violet (#8A2BE2) + Teal (#00F5FF) glow palette on charcoal.
+  ============================================================ */
+  :root {
+    --bg-0: #08080f;
+    --bg-1: #0f0f1a;
+    --bg-2: #14142080;
+    --ink: #f0f1f5;
+    --ink-2: #c4c7d4;
+    --muted: #7a7d8e;
+    --muted-2: #555866;
+    --glass: rgba(20, 22, 35, 0.55);
+    --glass-strong: rgba(28, 30, 48, 0.75);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --violet: #8A2BE2;
+    --violet-soft: rgba(138, 43, 226, 0.15);
+    --teal: #00F5FF;
+    --teal-soft: rgba(0, 245, 255, 0.12);
+    --ok: #2be27d;
+    --warn: #ffb545;
+    --err: #ff5577;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-0);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-size: 15px;
+    letter-spacing: -0.011em;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated ambient background */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(138, 43, 226, 0.22) 0%, transparent 35%),
+      radial-gradient(circle at 80% 20%, rgba(0, 245, 255, 0.15) 0%, transparent 40%),
+      radial-gradient(circle at 60% 80%, rgba(138, 43, 226, 0.18) 0%, transparent 35%),
+      radial-gradient(circle at 10% 90%, rgba(0, 245, 255, 0.1) 0%, transparent 30%);
+    filter: blur(60px);
+    z-index: -2;
+    animation: drift 30s ease-in-out infinite alternate;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(180deg, transparent 0%, rgba(8,8,15,0.4) 100%),
+      repeating-linear-gradient(0deg, transparent 0, transparent 2px, rgba(255,255,255,0.01) 2px, rgba(255,255,255,0.01) 3px);
+    pointer-events: none;
+    z-index: -1;
+  }
+  @keyframes drift {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(-3%, 2%) scale(1.05); }
+    100% { transform: translate(2%, -2%) scale(1.02); }
+  }
+
+  button, input, textarea, select { font-family: inherit; color: inherit; }
+
+  input, textarea, select {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14px;
+    width: 100%;
+    color: var(--ink);
+    transition: all 0.2s;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted-2); }
+  input:hover, textarea:hover, select:hover {
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px var(--violet-soft), 0 0 20px rgba(138, 43, 226, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  textarea { resize: vertical; min-height: 84px; }
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 7px;
+  }
+
+  button {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: -0.01em;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(138, 43, 226, 0.15) 0%, rgba(0, 245, 255, 0.1) 100%);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  button:hover {
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.07);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+  button:hover::before { opacity: 1; }
+  button:active { transform: translateY(0); }
+  button.primary {
+    background: linear-gradient(135deg, var(--violet) 0%, #a855f7 50%, var(--teal) 150%);
+    border: 1px solid transparent;
+    color: #fff;
+    font-weight: 600;
+    box-shadow:
+      0 4px 20px rgba(138, 43, 226, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  button.primary::before { display: none; }
+  button.primary:hover {
+    box-shadow:
+      0 6px 30px rgba(138, 43, 226, 0.55),
+      0 0 40px rgba(0, 245, 255, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    filter: brightness(1.1);
+  }
+  button.danger { color: var(--err); border-color: rgba(255, 85, 119, 0.3); }
+  button.danger:hover { background: rgba(255, 85, 119, 0.1); border-color: var(--err); box-shadow: 0 0 20px rgba(255, 85, 119, 0.25); }
+  button.ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+  button.ghost:hover { background: rgba(255, 255, 255, 0.04); color: var(--ink); }
+  button.small { padding: 7px 12px; font-size: 12.5px; }
+  button:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+
+  .app {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px;
+    padding-bottom: 100px;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  header.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0 28px;
+    gap: 12px;
+  }
+  .app-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #fff 0%, #c4c7d4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .logo-orb {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--violet) 0%, var(--teal) 100%);
+    box-shadow:
+      0 0 20px rgba(138, 43, 226, 0.6),
+      0 0 40px rgba(0, 245, 255, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    position: relative;
+  }
+  .logo-orb::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.35) 0%, transparent 60%);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 5px;
+    margin-bottom: 26px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 9px 16px;
+    font-size: 13.5px;
+    color: var(--muted);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    white-space: nowrap;
+    font-weight: 500;
+    transition: all 0.2s;
+    letter-spacing: -0.01em;
+    overflow: visible;
+  }
+  .tab::before { display: none; }
+  .tab.active {
+    color: var(--ink);
+    background: linear-gradient(135deg, rgba(138, 43, 226, 0.3) 0%, rgba(0, 245, 255, 0.15) 100%);
+    box-shadow: 0 2px 12px rgba(138, 43, 226, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  .tab:hover:not(.active) { color: var(--ink-2); background: rgba(255, 255, 255, 0.03); }
+
+  .view { display: none; animation: fadeIn 0.3s ease-out; }
+  .view.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Glass cards */
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.15) 50%, transparent 100%);
+  }
+  .card h2 {
+    margin: 0 0 16px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card h2 .muted {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 580px) { .grid-2 { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 14px; }
+
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row.end { justify-content: flex-end; }
+  .spacer { flex: 1; }
+
+  .list-controls { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .list-controls input { flex: 1; min-width: 200px; }
+  .list-controls select { width: auto; min-width: 130px; }
+
+  .item-list { display: grid; gap: 12px; }
+  .item-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.25s;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    position: relative;
+    overflow: hidden;
+  }
+  .item-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 0%, rgba(138, 43, 226, 0.08) 100%);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .item-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(138, 43, 226, 0.2);
+  }
+  .item-card:hover::before { opacity: 1; }
+  .item-thumb {
+    width: 54px; height: 54px;
+    border-radius: 12px;
+    background:
+      linear-gradient(135deg, rgba(138, 43, 226, 0.2) 0%, rgba(0, 245, 255, 0.1) 100%),
+      rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: var(--ink-2);
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+  }
+  .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .item-body { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .item-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; letter-spacing: -0.02em; }
+  .item-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .item-sub span { white-space: nowrap; }
+  .empty {
+    text-align: center;
+    padding: 100px 20px;
+    color: var(--muted);
+  }
+  .empty h3 {
+    color: var(--ink);
+    margin: 0 0 10px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fff 0%, #c4c7d4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .lookup-box { display: flex; gap: 10px; margin-bottom: 16px; }
+  .lookup-box input {
+    flex: 1;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 14px;
+  }
+  .decoded {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 10px 18px;
+    font-size: 13.5px;
+    padding: 14px 0;
+  }
+  .decoded dt {
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .decoded dd { margin: 0; font-weight: 500; color: var(--ink); }
+  .decoded dd.missing { color: var(--muted-2); font-style: italic; font-weight: 400; }
+
+  .prompt-box {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    color: var(--ink-2);
+    max-height: 260px;
+    overflow-y: auto;
+    line-height: 1.65;
+  }
+
+  .detail-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .back-btn { padding: 8px 12px; font-size: 13px; }
+  .detail-title {
+    font-size: 26px;
+    font-weight: 700;
+    flex: 1;
+    letter-spacing: -0.035em;
+    background: linear-gradient(135deg, #fff 0%, #b4b7c4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .photo-preview {
+    width: 100%;
+    max-width: 460px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  }
+  .service-entry {
+    border-left: 2px solid transparent;
+    border-image: linear-gradient(180deg, var(--violet) 0%, var(--teal) 100%) 1;
+    padding: 10px 0 10px 16px;
+    margin-bottom: 12px;
+  }
+  .service-entry .date {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 3px;
+  }
+  .service-entry .note { font-size: 13.5px; color: var(--ink-2); }
+
+  .status {
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin: 10px 0;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .status.ok { background: rgba(43, 226, 125, 0.1); color: var(--ok); border: 1px solid rgba(43, 226, 125, 0.25); }
+  .status.warn { background: rgba(255, 181, 69, 0.1); color: var(--warn); border: 1px solid rgba(255, 181, 69, 0.25); }
+  .status.err { background: rgba(255, 85, 119, 0.1); color: var(--err); border: 1px solid rgba(255, 85, 119, 0.25); }
+  .status.info { background: rgba(138, 43, 226, 0.08); color: var(--ink-2); border: 1px solid var(--border); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--glass-strong);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    max-width: 460px;
+    width: 100%;
+    padding: 26px;
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    box-shadow: 0 32px 64px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .modal p {
+    margin: 0 0 20px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  footer.app-footer {
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11.5px;
+    text-align: center;
+    line-height: 1.8;
+    letter-spacing: 0.03em;
+  }
+  footer.app-footer a { color: var(--teal); text-decoration: none; }
+
+  .badge {
+    display: inline-block;
+    font-size: 9.5px;
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background: linear-gradient(135deg, var(--violet-soft) 0%, var(--teal-soft) 100%);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .badge.warn {
+    background: rgba(255, 181, 69, 0.15);
+    color: var(--warn);
+    border-color: rgba(255, 181, 69, 0.3);
+  }
+
+  .custom-field-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr auto;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  a { color: var(--teal); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div class="app-title"><span class="logo-orb"></span>Inventory</div>
+    <div class="row">
+      <button class="small" id="btnExport">Backup</button>
+      <button class="small" id="btnImport">Restore</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="inventory">Inventory</button>
+    <button class="tab" data-view="add">Add Device</button>
+    <button class="tab" data-view="lookup">Serial Lookup</button>
+    <button class="tab" data-view="settings">Settings</button>
+  </nav>
+
+  <section class="view active" id="view-inventory">
+    <div class="list-controls">
+      <input id="searchInput" placeholder="Search by tag, name, serial, owner, location…">
+      <select id="filterType">
+        <option value="">All types</option>
+        <option value="MacBook">MacBook</option>
+        <option value="iMac">iMac</option>
+        <option value="Mac mini">Mac mini</option>
+        <option value="Mac Pro">Mac Pro</option>
+        <option value="Mac Studio">Mac Studio</option>
+        <option value="iPhone">iPhone</option>
+        <option value="iPad">iPad</option>
+        <option value="Other">Other</option>
+      </select>
+      <button class="small" id="btnScanQR" title="Scan a QR code with your camera">📷 Scan</button>
+      <button class="small" id="btnPrintAll" title="Print all asset tag labels">🖨 Labels</button>
+    </div>
+    <div id="scanContainer" style="display:none;margin-bottom:16px;"></div>
+    <div class="item-list" id="itemList"></div>
+    <div class="empty" id="emptyState" style="display:none;">
+      <h3>No devices yet</h3>
+      <p>Go to <strong>Add Device</strong> to start your inventory.</p>
+    </div>
+  </section>
+
+  <section class="view" id="view-detail">
+    <div class="detail-header">
+      <button class="back-btn" id="btnBack">← Back</button>
+      <div class="detail-title" id="detailTitle">Device</div>
+    </div>
+    <div id="detailBody"></div>
+  </section>
+
+  <section class="view" id="view-add">
+    <div class="card">
+      <h2>New Device <span class="muted">all fields optional</span></h2>
+      <div class="field" style="background:linear-gradient(135deg,rgba(138,43,226,0.08),rgba(0,245,255,0.04));border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:18px;">
+        <label>Asset tag <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;">(printable ID — auto-assigned, editable)</span></label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="fld-assetTag" placeholder="auto-assigned on save" style="font-family:monospace;font-size:15px;font-weight:600;flex:1;">
+          <button class="small" id="btnRegenTag" type="button" title="Get next available tag">↻</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Type</label><select id="fld-type"><option value="MacBook">MacBook</option><option value="iMac">iMac</option><option value="Mac mini">Mac mini</option><option value="Mac Pro">Mac Pro</option><option value="Mac Studio">Mac Studio</option><option value="iPhone">iPhone</option><option value="iPad">iPad</option><option value="Other">Other</option></select></div>
+        <div class="field"><label>Nickname</label><input id="fld-nickname" placeholder="e.g. Dad's laptop"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Serial number</label>
+          <div style="display:flex;gap:8px;">
+            <input id="fld-serial" placeholder="e.g. C02XK1ZVGG7L" style="font-family:monospace;text-transform:uppercase;flex:1;">
+            <button class="small" id="btnAutoFill" type="button" title="Look up specs with Gemini and auto-fill the form">✨ Auto-fill</button>
+          </div>
+          <div id="autoFillStatus" class="status" style="display:none;"></div>
+        </div>
+        <div class="field"><label>Model number</label><input id="fld-model" placeholder="e.g. A2141"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Model name</label><input id="fld-modelname" placeholder="e.g. MacBook Pro 16-inch 2019"></div>
+        <div class="field"><label>Year</label><input id="fld-year" placeholder="e.g. 2019"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Processor</label><input id="fld-cpu" placeholder="e.g. Intel Core i9 2.3GHz"></div>
+        <div class="field"><label>RAM</label><input id="fld-ram" placeholder="e.g. 16 GB"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Storage</label><input id="fld-storage" placeholder="e.g. 512 GB SSD"></div>
+        <div class="field"><label>Condition</label><select id="fld-condition"><option value="">—</option><option>New</option><option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option><option>Broken</option></select></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Owner / assigned to</label><input id="fld-owner" placeholder="e.g. Mom"></div>
+        <div class="field"><label>Location</label><input id="fld-location" placeholder="e.g. Living room"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Purchase date</label><input id="fld-purchaseDate" type="date"></div>
+        <div class="field"><label>Purchase price (USD)</label><input id="fld-purchasePrice" type="number" step="0.01" placeholder="0.00"></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="fld-notes" placeholder="Anything else worth remembering…"></textarea></div>
+      <div class="field">
+        <label>Photo (optional)</label>
+        <input id="fld-photo" type="file" accept="image/*" capture="environment">
+        <div id="photoStatus" class="status" style="display:none;"></div>
+      </div>
+      <h2 style="margin-top:22px;">Custom fields <span class="muted">add your own</span></h2>
+      <div id="customFieldsList"></div>
+      <button class="small" id="btnAddCustom">+ Add field</button>
+      <div class="row end" style="margin-top:22px;">
+        <button class="ghost" id="btnClearForm">Clear</button>
+        <button class="primary" id="btnSave">Save device</button>
+      </div>
+      <div id="saveStatus" class="status" style="display:none;"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-lookup">
+    <div class="card">
+      <h2>Serial decoder <span class="muted">runs locally, no network</span></h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
+        Paste an Apple serial number to extract manufacture year, factory, and week.
+        Works for pre-2021 serials (11-12 chars). 2021+ serials are randomized.
+      </p>
+      <div class="lookup-box">
+        <input id="lookupInput" placeholder="e.g. C02XK1ZVGG7L">
+        <button class="primary" id="btnDecode">Decode</button>
+      </div>
+      <div id="decodedOut"></div>
+    </div>
+
+    <div class="card">
+      <h2>AI lookup <span class="muted" id="aiStatusLabel">configure key in Settings</span></h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
+        Type a serial, model number (A####), or model name. Serials are resolved to a model name via
+        Apple's own database, then Gemini searches the web for full specs and sources. Takes 5-10 seconds.
+      </p>
+      <div class="lookup-box">
+        <input id="aiLookupInput" placeholder="e.g. C02XK1ZVGG7L or A2141">
+        <button class="primary" id="btnAILookup" disabled>Lookup</button>
+      </div>
+      <div id="aiLookupOut"></div>
+    </div>
+
+    <div class="card">
+      <h2>Chat with the assistant <span class="muted">ask follow-up questions</span></h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
+        Use this to ask things like "what was the original price?", "tell me about the
+        battery life", or "what does the model identifier MacBookPro16,1 mean?"
+      </p>
+      <div id="chatLog" style="background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:12px;padding:14px;min-height:120px;max-height:340px;overflow-y:auto;font-size:13.5px;line-height:1.6;margin-bottom:12px;"></div>
+      <div class="lookup-box">
+        <input id="chatInput" placeholder="Ask anything about Apple devices…">
+        <button class="primary" id="btnChat" disabled>Send</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="small ghost" id="btnClearChat">Clear chat</button>
+        <span class="spacer"></span>
+        <button id="btnOpenApple">Open Apple Check Coverage ↗</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="card">
+      <h2>Gemini API key <span class="badge" id="geminiBadge">not configured</span></h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.6;">
+        Free key from Google. No credit card required. 1,000+ free lookups per day.<br>
+        Get yours at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.
+      </p>
+      <div class="field">
+        <label>Gemini API key</label>
+        <input id="fld-gemini" type="password" placeholder="paste key here, starts with AIza…" autocomplete="off">
+      </div>
+      <div class="row end" style="gap:8px;">
+        <button class="ghost" id="btnTestGemini">Test connection</button>
+        <button class="primary" id="btnSaveGemini">Save</button>
+      </div>
+      <div id="geminiStatus" class="status" style="display:none;"></div>
+      <p style="margin:14px 0 0;color:var(--muted);font-size:11.5px;line-height:1.6;">
+        Stored locally in your browser. Never sent anywhere except directly to Google's API.
+        On a shared device, anyone using this browser could see the key — keep that in mind.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Asset tag prefix</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
+        New devices get auto-numbered tags like <strong>INV-001</strong>, <strong>INV-002</strong>… Change the prefix here. Existing tags stay as they were.
+      </p>
+      <div class="field"><label>Prefix (letters, no spaces)</label><input id="fld-tagPrefix" placeholder="INV" maxlength="10" style="font-family:monospace;text-transform:uppercase;"></div>
+      <div class="row end"><button class="primary" id="btnSaveTagPrefix">Save</button></div>
+    </div>
+
+    <div class="card">
+      <h2>EveryMac API token <span class="badge warn">optional</span></h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
+        Paid alternative for instant, hand-curated lookups. Get one at
+        <a href="https://everymac.com/api/register" target="_blank" rel="noopener">everymac.com/api/register</a>.
+        Leave blank to use Gemini only.
+      </p>
+      <div class="field"><label>API token</label><input id="fld-apikey" placeholder="paste token here, or leave blank"></div>
+      <div class="row end"><button class="primary" id="btnSaveApiKey">Save</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Data</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
+        This app stores everything in your browser. Back up regularly — if you clear browser data, your inventory is lost.
+      </p>
+      <div class="row">
+        <button id="btnExport2">Download backup</button>
+        <button id="btnImport2">Restore from backup</button>
+        <span class="spacer"></span>
+        <button class="danger" id="btnClearAll">Delete all</button>
+      </div>
+      <div id="settingsStatus" class="status" style="display:none;"></div>
+    </div>
+    <div class="card">
+      <h2>About</h2>
+      <p style="margin:0;color:var(--muted);font-size:13.5px;line-height:1.7;">
+        Inventory — Advanced edition. All data stays on this device.<br>
+        Serial decoder is a public algorithm (pre-2021 Apple scheme).<br>
+        AI lookup uses Google Gemini's free tier.<br>
+        To share with 2-10 people across devices, you'll later need the cloud-backed version.
+      </p>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    Local-only storage · No accounts · No tracking
+  </footer>
+</div>
+
+<input type="file" id="restoreFile" accept=".json" style="display:none;">
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h3 id="modalTitle">Confirm</h3>
+    <p id="modalMessage">Are you sure?</p>
+    <div class="row end">
+      <button id="modalCancel">Cancel</button>
+      <button class="danger" id="modalConfirm">Yes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+'use strict';
+
+// [Same engine as basic.html — condensed]
+const KEY_ITEMS = "inv.items.v1", KEY_SETTINGS = "inv.settings.v1";
+function loadItems() { try { return JSON.parse(localStorage.getItem(KEY_ITEMS)) || []; } catch { return []; } }
+function saveItems(items) { localStorage.setItem(KEY_ITEMS, JSON.stringify(items)); }
+function loadSettings() { try { return JSON.parse(localStorage.getItem(KEY_SETTINGS)) || {}; } catch { return {}; } }
+function saveSettings(s) { localStorage.setItem(KEY_SETTINGS, JSON.stringify(s)); }
+
+let items = loadItems(), settings = loadSettings(), editingId = null, customFields = [], pendingPhotoDataUrl = null;
+
+// ============================================================
+// ASSET TAGS (printable IDs like INV-001)
+// ============================================================
+const DEFAULT_TAG_PREFIX = "INV";
+function tagPrefix() {
+  const p = (settings.tagPrefix || DEFAULT_TAG_PREFIX).trim();
+  return p || DEFAULT_TAG_PREFIX;
+}
+function nextAssetTag() {
+  const prefix = tagPrefix();
+  let max = 0;
+  for (const it of items) {
+    if (!it.assetTag) continue;
+    const m = it.assetTag.match(/^(.*?)-?(\d+)$/);
+    if (m && m[2]) {
+      const n = parseInt(m[2], 10);
+      if (n > max) max = n;
+    }
+  }
+  return `${prefix}-${String(max + 1).padStart(3, "0")}`;
+}
+// Migration: backfill assetTag for any existing items missing one
+function backfillAssetTags() {
+  let changed = false;
+  for (const it of items) {
+    if (!it.assetTag) {
+      it.assetTag = nextAssetTag();
+      // Inserting one at a time so nextAssetTag sees it
+      changed = true;
+    }
+  }
+  if (changed) saveItems(items);
+}
+backfillAssetTags();
+
+// ============================================================
+// QR CODE GENERATION (self-contained, no external library, no internet)
+// Based on qrcode-generator by Kazuhiko Arase (MIT license).
+// Stripped to alphanumeric + numeric modes, EC level M, versions 1-10.
+// Returns a 2D boolean array (true = dark module).
+// ============================================================
+const QRCodeEngine = (function() {
+  // Mode constants
+  const MODE_NUMBER = 1, MODE_ALPHA_NUM = 2, MODE_8BIT = 4;
+  // Error correction level
+  const EC_M = 0;
+  // Capacities for Versions 1-10 at EC level M
+  // [numericCap, alphanumCap, byteCap]
+  const CAPACITIES = [
+    [34,20,14],[63,38,26],[101,61,42],[149,90,62],[202,122,84],
+    [255,154,106],[293,178,122],[365,221,152],[432,262,180],[513,311,213]
+  ];
+  // Reed-Solomon block info for versions 1-10 EC M
+  // [totalDataCodewords, ecCodewordsPerBlock, numBlocksGroup1, dataPerBlockG1, numBlocksGroup2, dataPerBlockG2]
+  const RS_BLOCKS_M = [
+    [16,10,1,16,0,0],[28,16,1,28,0,0],[44,26,1,44,0,0],[64,18,2,32,0,0],[86,24,2,43,0,0],
+    [108,16,4,27,0,0],[124,18,4,31,0,0],[154,22,2,38,2,39],[182,22,3,36,2,37],[216,26,4,43,1,44]
+  ];
+  const ALPHA_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+
+  // Galois field tables for Reed-Solomon
+  const GF_EXP = new Array(256);
+  const GF_LOG = new Array(256);
+  (function() {
+    let x = 1;
+    for (let i = 0; i < 256; i++) { GF_EXP[i] = x; x <<= 1; if (x >= 256) x ^= 0x11d; }
+    for (let i = 0; i < 255; i++) GF_LOG[GF_EXP[i]] = i;
+  })();
+  function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[(GF_LOG[a] + GF_LOG[b]) % 255]; }
+
+  function rsGeneratorPoly(degree) {
+    let poly = [1];
+    for (let i = 0; i < degree; i++) {
+      const next = new Array(poly.length + 1).fill(0);
+      for (let j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j+1] ^= gfMul(poly[j], GF_EXP[i]);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+  function rsEncode(data, ecLen) {
+    const gen = rsGeneratorPoly(ecLen);
+    const buf = data.concat(new Array(ecLen).fill(0));
+    for (let i = 0; i < data.length; i++) {
+      const factor = buf[i];
+      if (factor !== 0) {
+        for (let j = 0; j < gen.length; j++) buf[i + j] ^= gfMul(gen[j], factor);
+      }
+    }
+    return buf.slice(data.length);
+  }
+
+  // Bit buffer
+  function BitBuf() { this.buf = []; this.len = 0; }
+  BitBuf.prototype.put = function(num, length) {
+    for (let i = 0; i < length; i++) this.putBit(((num >>> (length - i - 1)) & 1) === 1);
+  };
+  BitBuf.prototype.putBit = function(bit) {
+    const idx = Math.floor(this.len / 8);
+    if (this.buf.length <= idx) this.buf.push(0);
+    if (bit) this.buf[idx] |= (0x80 >>> (this.len % 8));
+    this.len++;
+  };
+
+  function pickVersionAndMode(text) {
+    // Decide mode
+    let mode;
+    if (/^[0-9]+$/.test(text)) mode = MODE_NUMBER;
+    else if ([...text].every(c => ALPHA_CHARS.includes(c))) mode = MODE_ALPHA_NUM;
+    else mode = MODE_8BIT;
+    // Pick smallest version that fits
+    for (let v = 1; v <= 10; v++) {
+      const cap = CAPACITIES[v-1];
+      const limit = mode === MODE_NUMBER ? cap[0] : mode === MODE_ALPHA_NUM ? cap[1] : cap[2];
+      if (text.length <= limit) return { version: v, mode };
+    }
+    throw new Error("QR: text too long");
+  }
+
+  function encodeData(text, mode) {
+    const bb = new BitBuf();
+    if (mode === MODE_NUMBER) {
+      bb.put(MODE_NUMBER, 4);
+      bb.put(text.length, 10); // for v1-9
+      let i = 0;
+      while (i + 3 <= text.length) { bb.put(parseInt(text.substr(i,3),10), 10); i+=3; }
+      if (text.length - i === 2) bb.put(parseInt(text.substr(i,2),10), 7);
+      else if (text.length - i === 1) bb.put(parseInt(text.substr(i,1),10), 4);
+    } else if (mode === MODE_ALPHA_NUM) {
+      bb.put(MODE_ALPHA_NUM, 4);
+      bb.put(text.length, 9); // for v1-9
+      let i = 0;
+      while (i + 2 <= text.length) {
+        bb.put(ALPHA_CHARS.indexOf(text[i]) * 45 + ALPHA_CHARS.indexOf(text[i+1]), 11);
+        i += 2;
+      }
+      if (i < text.length) bb.put(ALPHA_CHARS.indexOf(text[i]), 6);
+    } else {
+      bb.put(MODE_8BIT, 4);
+      bb.put(text.length, 8);
+      for (let i = 0; i < text.length; i++) bb.put(text.charCodeAt(i), 8);
+    }
+    return bb;
+  }
+
+  // Mask functions (8 patterns)
+  const MASK_FNS = [
+    (r,c) => (r+c) % 2 === 0,
+    (r,c) => r % 2 === 0,
+    (r,c) => c % 3 === 0,
+    (r,c) => (r+c) % 3 === 0,
+    (r,c) => (Math.floor(r/2) + Math.floor(c/3)) % 2 === 0,
+    (r,c) => ((r*c) % 2) + ((r*c) % 3) === 0,
+    (r,c) => (((r*c) % 2) + ((r*c) % 3)) % 2 === 0,
+    (r,c) => (((r+c) % 2) + ((r*c) % 3)) % 2 === 0
+  ];
+
+  function buildMatrix(version, dataBits) {
+    const size = 17 + 4 * version;
+    const m = []; const reserved = [];
+    for (let r = 0; r < size; r++) { m.push(new Array(size).fill(false)); reserved.push(new Array(size).fill(false)); }
+
+    function placeFinder(r, c) {
+      for (let i = -1; i <= 7; i++) for (let j = -1; j <= 7; j++) {
+        const rr = r+i, cc = c+j;
+        if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+        const onBorder = (i >= 0 && i <= 6 && (j === 0 || j === 6)) || (j >= 0 && j <= 6 && (i === 0 || i === 6));
+        const inCenter = i >= 2 && i <= 4 && j >= 2 && j <= 4;
+        m[rr][cc] = onBorder || inCenter;
+        reserved[rr][cc] = true;
+      }
+    }
+    placeFinder(0, 0); placeFinder(0, size-7); placeFinder(size-7, 0);
+
+    // Timing patterns
+    for (let i = 8; i < size-8; i++) {
+      m[6][i] = i % 2 === 0; reserved[6][i] = true;
+      m[i][6] = i % 2 === 0; reserved[i][6] = true;
+    }
+
+    // Dark module
+    m[size-8][8] = true; reserved[size-8][8] = true;
+
+    // Reserve format areas
+    for (let i = 0; i <= 8; i++) {
+      if (!reserved[i][8]) reserved[i][8] = true;
+      if (!reserved[8][i]) reserved[8][i] = true;
+    }
+    for (let i = 0; i < 8; i++) {
+      reserved[size-1-i][8] = true;
+      reserved[8][size-1-i] = true;
+    }
+
+    // Alignment patterns (only versions 2+)
+    if (version >= 2) {
+      const ALIGN_POS = {
+        2:[6,18], 3:[6,22], 4:[6,26], 5:[6,30], 6:[6,34],
+        7:[6,22,38], 8:[6,24,42], 9:[6,26,46], 10:[6,28,50]
+      };
+      const positions = ALIGN_POS[version];
+      for (const a of positions) for (const b of positions) {
+        if (reserved[a][b]) continue;
+        for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+          const ring = (Math.abs(i) === 2 || Math.abs(j) === 2);
+          const center = i === 0 && j === 0;
+          m[a+i][b+j] = ring || center;
+          reserved[a+i][b+j] = true;
+        }
+      }
+    }
+
+    // Place data bits in zigzag pattern
+    let bitIdx = 0;
+    let upward = true;
+    for (let col = size-1; col > 0; col -= 2) {
+      if (col === 6) col--; // skip timing column
+      for (let i = 0; i < size; i++) {
+        const r = upward ? size-1-i : i;
+        for (let dc = 0; dc < 2; dc++) {
+          const c = col - dc;
+          if (reserved[r][c]) continue;
+          let bit = false;
+          if (bitIdx < dataBits.length * 8) {
+            const byteIdx = Math.floor(bitIdx / 8);
+            const bitInByte = 7 - (bitIdx % 8);
+            bit = ((dataBits[byteIdx] >>> bitInByte) & 1) === 1;
+          }
+          m[r][c] = bit;
+          bitIdx++;
+        }
+      }
+      upward = !upward;
+    }
+
+    return { matrix: m, reserved, size };
+  }
+
+  function applyMask(matrix, reserved, size, maskIdx) {
+    const fn = MASK_FNS[maskIdx];
+    const out = matrix.map(row => row.slice());
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+      if (reserved[r][c]) continue;
+      if (fn(r, c)) out[r][c] = !out[r][c];
+    }
+    return out;
+  }
+
+  function placeFormatInfo(matrix, size, ecLevel, maskIdx) {
+    // Format info: 5 data bits (2 ec level + 3 mask) + 10 BCH error bits
+    const ecBits = { L: 1, M: 0, Q: 3, H: 2 }[["L","M","Q","H"][ecLevel === EC_M ? 1 : 0]];
+    // ecLevel passed as EC_M=0 maps to bits "00"... actually per QR spec L=01,M=00,Q=11,H=10
+    // We hardcode for M:
+    const ecLevelBits = 0; // "00" for M
+    let format = (ecLevelBits << 3) | maskIdx;
+    let formatRem = format;
+    for (let i = 0; i < 5; i++) formatRem = (formatRem << 1);
+    let g = 0x537;
+    for (let i = 4; i >= 0; i--) {
+      if (((formatRem >> (i + 10)) & 1) === 1) {
+        formatRem ^= (g << i);
+      }
+    }
+    let formatBits = ((format << 10) | formatRem) ^ 0x5412;
+
+    function getBit(n, i) { return ((n >>> i) & 1) === 1; }
+    // Top-left
+    for (let i = 0; i < 6; i++) matrix[i][8] = getBit(formatBits, i);
+    matrix[7][8] = getBit(formatBits, 6);
+    matrix[8][8] = getBit(formatBits, 7);
+    matrix[8][7] = getBit(formatBits, 8);
+    for (let i = 9; i < 15; i++) matrix[8][14 - i] = getBit(formatBits, i);
+    // Bottom-left and top-right
+    for (let i = 0; i < 8; i++) matrix[size - 1 - i][8] = getBit(formatBits, i);
+    for (let i = 8; i < 15; i++) matrix[8][size - 15 + i] = getBit(formatBits, i);
+    matrix[size - 8][8] = true; // dark module
+  }
+
+  // Mask scoring per QR spec
+  function scoreMask(matrix, size) {
+    let score = 0;
+    // Rule 1: runs of 5+ same color
+    for (let r = 0; r < size; r++) {
+      let runLen = 1, runColor = matrix[r][0];
+      for (let c = 1; c < size; c++) {
+        if (matrix[r][c] === runColor) runLen++;
+        else { if (runLen >= 5) score += 3 + (runLen - 5); runLen = 1; runColor = matrix[r][c]; }
+      }
+      if (runLen >= 5) score += 3 + (runLen - 5);
+    }
+    for (let c = 0; c < size; c++) {
+      let runLen = 1, runColor = matrix[0][c];
+      for (let r = 1; r < size; r++) {
+        if (matrix[r][c] === runColor) runLen++;
+        else { if (runLen >= 5) score += 3 + (runLen - 5); runLen = 1; runColor = matrix[r][c]; }
+      }
+      if (runLen >= 5) score += 3 + (runLen - 5);
+    }
+    // Rule 2: 2x2 same color blocks
+    for (let r = 0; r < size - 1; r++) for (let c = 0; c < size - 1; c++) {
+      const v = matrix[r][c];
+      if (matrix[r][c+1] === v && matrix[r+1][c] === v && matrix[r+1][c+1] === v) score += 3;
+    }
+    return score;
+  }
+
+  function encode(text) {
+    const upperText = text.toUpperCase();
+    const { version, mode } = pickVersionAndMode(upperText);
+    const bb = encodeData(upperText, mode);
+    // Get RS info
+    const rs = RS_BLOCKS_M[version - 1];
+    const totalData = rs[0];
+    const ecLen = rs[1];
+    const blocks1 = rs[2], data1 = rs[3], blocks2 = rs[4], data2 = rs[5];
+    // Pad terminator and to byte boundary
+    const totalBits = totalData * 8;
+    while (bb.len < totalBits && bb.len < bb.len + 4) {
+      if (bb.len + 4 > totalBits) break;
+      bb.putBit(false); bb.putBit(false); bb.putBit(false); bb.putBit(false);
+      break;
+    }
+    while (bb.len % 8 !== 0) bb.putBit(false);
+    // Pad bytes
+    const padBytes = [0xEC, 0x11];
+    while (bb.buf.length < totalData) bb.buf.push(padBytes[bb.buf.length % 2]);
+    bb.buf = bb.buf.slice(0, totalData);
+
+    // Split into blocks, RS-encode each
+    const dataBlocks = [];
+    const ecBlocks = [];
+    let offset = 0;
+    for (let i = 0; i < blocks1; i++) {
+      const blk = bb.buf.slice(offset, offset + data1);
+      dataBlocks.push(blk);
+      ecBlocks.push(rsEncode(blk, ecLen));
+      offset += data1;
+    }
+    for (let i = 0; i < blocks2; i++) {
+      const blk = bb.buf.slice(offset, offset + data2);
+      dataBlocks.push(blk);
+      ecBlocks.push(rsEncode(blk, ecLen));
+      offset += data2;
+    }
+    // Interleave
+    const finalBytes = [];
+    const maxData = Math.max(...dataBlocks.map(b => b.length));
+    for (let i = 0; i < maxData; i++) for (const blk of dataBlocks) if (i < blk.length) finalBytes.push(blk[i]);
+    for (let i = 0; i < ecLen; i++) for (const blk of ecBlocks) finalBytes.push(blk[i]);
+
+    // Build matrix and try all 8 masks, pick lowest score
+    const baseBuilt = buildMatrix(version, finalBytes);
+    let best = null, bestScore = Infinity;
+    for (let mask = 0; mask < 8; mask++) {
+      const masked = applyMask(baseBuilt.matrix, baseBuilt.reserved, baseBuilt.size, mask);
+      placeFormatInfo(masked, baseBuilt.size, EC_M, mask);
+      const score = scoreMask(masked, baseBuilt.size);
+      if (score < bestScore) { bestScore = score; best = masked; }
+    }
+    return best;
+  }
+
+  return { encode };
+})();
+
+function makeQRSvg(text, pixelSize) {
+  const matrix = QRCodeEngine.encode(text);
+  const size = matrix.length;
+  const px = pixelSize || 4;
+  const margin = 4 * px;
+  const total = size * px + margin * 2;
+  let rects = "";
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+    if (matrix[r][c]) rects += `<rect x="${margin + c*px}" y="${margin + r*px}" width="${px}" height="${px}"/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${total}" height="${total}" style="background:#fff;"><g fill="#000">${rects}</g></svg>`;
+}
+
+
+
+const YEAR_CHARS = "CDFGHJKLMNPQRSTVWXYZ", WEEK_CHARS = "123456789CDFGHJKLMNPQRTVWXY";
+function decodeSerial(raw) {
+  const s = (raw || "").trim().toUpperCase().replace(/\s+/g, "");
+  const out = { raw: s, factory: null, year: null, yearHalf: null, week: null, modelCode: null, looksValid: false, isRandomized: false, notes: [] };
+  if (s.length === 0) return out;
+  if (s.length < 10 || s.length > 14) { out.notes.push("Length outside typical 11-12 char range."); return out; }
+  if (!/^[A-Z0-9]+$/.test(s)) { out.notes.push("Contains invalid characters."); return out; }
+  let factoryLen, yearPos, weekPos, modelStart;
+  if (s.length === 12) { factoryLen = 3; yearPos = 3; weekPos = 4; modelStart = 8; }
+  else if (s.length === 11) { factoryLen = 2; yearPos = 2; weekPos = 3; modelStart = 7; }
+  else { out.factory = s.slice(0, 3); out.modelCode = s.slice(-4); out.notes.push("Unusual length."); return out; }
+  out.factory = s.slice(0, factoryLen);
+  const yearChar = s[yearPos], weekCode = s.slice(weekPos, weekPos + 2);
+  out.modelCode = s.slice(modelStart, modelStart + 4);
+  const yIdx = YEAR_CHARS.indexOf(yearChar);
+  if (yIdx === -1) { out.notes.push("Year char not in Apple's 2010+ alphabet — likely 2021+ randomized serial."); out.isRandomized = true; }
+  else { out.year = 2010 + Math.floor(yIdx / 2); out.yearHalf = (yIdx % 2 === 0) ? "H1" : "H2"; }
+  const wIdx1 = WEEK_CHARS.indexOf(weekCode[0]);
+  if (wIdx1 !== -1 && out.yearHalf) { const weekInHalf = wIdx1 + 1; out.week = (out.yearHalf === "H1") ? weekInHalf : weekInHalf + 26; }
+  out.looksValid = (out.year !== null);
+  return out;
+}
+
+const $ = id => document.getElementById(id);
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  const view = $("view-" + name); if (view) view.classList.add("active");
+  const tab = document.querySelector(`.tab[data-view="${name}"]`); if (tab) tab.classList.add("active");
+  if (name === "inventory") renderList();
+}
+$("searchInput").addEventListener("input", renderList);
+$("filterType").addEventListener("change", renderList);
+$("btnScanQR").addEventListener("click", startScan);
+$("btnPrintAll").addEventListener("click", () => printLabels(null));
+
+function renderList() {
+  const q = $("searchInput").value.toLowerCase().trim(), t = $("filterType").value;
+  const filtered = items.filter(it => {
+    if (t && it.type !== t) return false;
+    if (!q) return true;
+    return [it.assetTag, it.nickname, it.serial, it.modelName, it.modelNumber, it.owner, it.location, it.notes].filter(Boolean).join(" ").toLowerCase().includes(q);
+  });
+  const list = $("itemList"), empty = $("emptyState");
+  if (filtered.length === 0) { list.innerHTML = items.length === 0 ? "" : `<div class="empty"><p>No matches.</p></div>`; empty.style.display = items.length === 0 ? "block" : "none"; return; }
+  empty.style.display = "none";
+  list.innerHTML = filtered.map(it => `<div class="item-card" data-id="${it.id}"><div class="item-thumb">${it.photo ? `<img src="${it.photo}" alt="">` : typeIcon(it.type)}</div><div class="item-body"><div class="item-title">${escapeHtml(it.nickname || it.modelName || it.type || "Untitled")}</div><div class="item-sub">${it.assetTag ? `<span style="font-family:monospace;color:var(--teal);font-weight:600;">${escapeHtml(it.assetTag)}</span>` : ""}${it.serial ? `<span>${escapeHtml(it.serial)}</span>` : ""}${it.owner ? `<span>👤 ${escapeHtml(it.owner)}</span>` : ""}${it.location ? `<span>📍 ${escapeHtml(it.location)}</span>` : ""}${it.condition ? `<span>${escapeHtml(it.condition)}</span>` : ""}</div></div></div>`).join("");
+  list.querySelectorAll(".item-card").forEach(el => el.addEventListener("click", () => showDetail(el.dataset.id)));
+}
+
+// ============================================================
+// SCAN QR (uses BarcodeDetector when available, else manual entry fallback)
+// ============================================================
+let _scanStream = null;
+async function startScan() {
+  const container = $("scanContainer");
+  container.style.display = "block";
+  const supportsBarcodeDetector = "BarcodeDetector" in window;
+
+  if (!supportsBarcodeDetector) {
+    container.innerHTML = `<div class="card">
+      <h2>Scan QR <span class="muted">browser doesn't support automatic detection</span></h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">Your browser doesn't support the BarcodeDetector API (works on iOS 17+ Safari, modern Chrome). For now, type the asset tag manually.</p>
+      <div style="display:flex;gap:8px;">
+        <input id="manualTag" placeholder="e.g. INV-001" style="font-family:monospace;flex:1;text-transform:uppercase;">
+        <button class="primary small" id="btnFindManual">Find</button>
+        <button class="small" id="btnScanCancel">Cancel</button>
+      </div>
+    </div>`;
+    $("btnFindManual").addEventListener("click", () => findByTag($("manualTag").value.trim().toUpperCase()));
+    $("manualTag").addEventListener("keydown", e => { if (e.key === "Enter") findByTag($("manualTag").value.trim().toUpperCase()); });
+    $("btnScanCancel").addEventListener("click", stopScan);
+    return;
+  }
+
+  container.innerHTML = `<div class="card">
+    <h2>Scan QR <span class="muted">point camera at an asset tag</span></h2>
+    <video id="scanVideo" autoplay playsinline muted style="width:100%;max-width:480px;border-radius:12px;background:#000;display:block;"></video>
+    <div id="scanStatus" class="status info" style="margin-top:10px;">Starting camera…</div>
+    <div class="row" style="margin-top:10px;">
+      <button class="small" id="btnScanCancel">Stop scanning</button>
+      <span class="spacer"></span>
+      <button class="small" id="btnScanManual">Type tag instead</button>
+    </div>
+  </div>`;
+  $("btnScanCancel").addEventListener("click", stopScan);
+  $("btnScanManual").addEventListener("click", () => { stopScan(); container.style.display = "block"; supportsBarcodeDetector === false; startScanFallback(); });
+
+  try {
+    _scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    const video = $("scanVideo");
+    video.srcObject = _scanStream;
+    await video.play();
+    $("scanStatus").textContent = "Looking for QR code…";
+    const detector = new BarcodeDetector({ formats: ["qr_code"] });
+    let stopped = false;
+    const tick = async () => {
+      if (stopped || !_scanStream) return;
+      try {
+        const codes = await detector.detect(video);
+        if (codes && codes.length > 0) {
+          const tag = codes[0].rawValue.trim().toUpperCase();
+          stopScan();
+          findByTag(tag);
+          return;
+        }
+      } catch (e) { /* ignore detection errors */ }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (camErr) {
+    $("scanStatus").className = "status err";
+    $("scanStatus").textContent = "Couldn't access camera: " + camErr.message + ". Try the manual option.";
+  }
+}
+
+function startScanFallback() {
+  const container = $("scanContainer");
+  container.innerHTML = `<div class="card">
+    <h2>Type asset tag</h2>
+    <div style="display:flex;gap:8px;">
+      <input id="manualTag" placeholder="e.g. INV-001" style="font-family:monospace;flex:1;text-transform:uppercase;">
+      <button class="primary small" id="btnFindManual">Find</button>
+      <button class="small" id="btnScanCancel">Cancel</button>
+    </div>
+  </div>`;
+  $("btnFindManual").addEventListener("click", () => findByTag($("manualTag").value.trim().toUpperCase()));
+  $("manualTag").addEventListener("keydown", e => { if (e.key === "Enter") findByTag($("manualTag").value.trim().toUpperCase()); });
+  $("btnScanCancel").addEventListener("click", stopScan);
+  setTimeout(() => $("manualTag")?.focus(), 50);
+}
+
+function stopScan() {
+  if (_scanStream) {
+    _scanStream.getTracks().forEach(t => t.stop());
+    _scanStream = null;
+  }
+  $("scanContainer").style.display = "none";
+  $("scanContainer").innerHTML = "";
+}
+
+function findByTag(tag) {
+  if (!tag) return;
+  const it = items.find(x => (x.assetTag || "").toUpperCase() === tag);
+  if (it) {
+    showDetail(it.id);
+  } else {
+    const container = $("scanContainer");
+    container.style.display = "block";
+    container.innerHTML = `<div class="status warn">No device found with tag "${escapeHtml(tag)}". <button class="small" onclick="document.getElementById('scanContainer').style.display='none'" style="margin-left:10px;">Dismiss</button></div>`;
+  }
+}
+
+// ============================================================
+// PRINT LABELS
+// ============================================================
+function printLabels(itemsToPrint) {
+  const list = (itemsToPrint && itemsToPrint.length > 0) ? itemsToPrint : items.filter(it => it.assetTag);
+  if (list.length === 0) {
+    alert("No devices with asset tags to print.");
+    return;
+  }
+  const labelsHtml = list.map(it => {
+    let qrSvg = "";
+    try { qrSvg = makeQRSvg(it.assetTag, 4); } catch (e) {}
+    const name = it.nickname || it.modelName || it.type || "Device";
+    return `<div class="label">
+      <div class="qr">${qrSvg}</div>
+      <div class="info">
+        <div class="tag">${escapeHtml(it.assetTag)}</div>
+        <div class="name">${escapeHtml(name).slice(0,40)}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  const win = window.open("", "_blank", "width=900,height=700");
+  win.document.write(`<!DOCTYPE html><html><head><title>Asset Tag Labels</title><style>
+    @page { margin: 0.5in; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 16px; background: #fff; color: #000; }
+    .header { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #ccc; }
+    .header h1 { margin: 0 0 4px; font-size: 18px; }
+    .header p { margin: 0; font-size: 12px; color: #555; }
+    .header button { font-size: 14px; padding: 8px 16px; margin-right: 8px; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .label { border: 1px dashed #999; border-radius: 6px; padding: 8px; display: flex; align-items: center; gap: 10px; page-break-inside: avoid; min-height: 80px; }
+    .label .qr { flex-shrink: 0; width: 80px; height: 80px; }
+    .label .qr svg { width: 100%; height: 100%; }
+    .label .info { flex: 1; min-width: 0; }
+    .label .tag { font-family: monospace; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; }
+    .label .name { font-size: 11px; color: #555; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media print {
+      .header { display: none; }
+      body { padding: 0; }
+    }
+  </style></head><body>
+    <div class="header">
+      <h1>Asset Tag Labels (${list.length})</h1>
+      <p>Cut along the dashed lines, or use as a reference. For label sheets later, we'll tune the layout to match.</p>
+      <button onclick="window.print()">🖨 Print</button>
+      <button onclick="window.close()">Close</button>
+    </div>
+    <div class="grid">${labelsHtml}</div>
+  </body></html>`);
+  win.document.close();
+}
+function typeIcon(t) { return ({ MacBook:"💻", iMac:"🖥️", "Mac mini":"◼︎", "Mac Pro":"🖥️", "Mac Studio":"▢", iPhone:"📱", iPad:"📱", Other:"•" })[t] || "•"; }
+function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+function showDetail(id) {
+  const it = items.find(x => x.id === id); if (!it) return;
+  $("detailTitle").textContent = it.nickname || it.modelName || "Device";
+  const rows = [["Type",it.type],["Serial",it.serial],["Model number",it.modelNumber],["Model name",it.modelName],["Year",it.year],["Processor",it.cpu],["RAM",it.ram],["Storage",it.storage],["Condition",it.condition],["Owner",it.owner],["Location",it.location],["Purchase date",it.purchaseDate],["Purchase price",it.purchasePrice ? "$" + it.purchasePrice : ""]];
+  let html = "";
+  // Asset Tag + QR card (prominent at top)
+  if (it.assetTag) {
+    let qrSvg = "";
+    try { qrSvg = makeQRSvg(it.assetTag, 5); }
+    catch (e) { qrSvg = `<div style="color:var(--err);font-size:11px;">QR generation failed: ${escapeHtml(e.message)}</div>`; }
+    html += `<div class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+      <div style="background:#fff;padding:8px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.4);max-width:160px;">${qrSvg}</div>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Asset Tag</div>
+        <div style="font-family:monospace;font-size:28px;font-weight:700;letter-spacing:0.04em;color:var(--teal);margin-bottom:10px;">${escapeHtml(it.assetTag)}</div>
+        <button class="small" id="btnPrintOne" type="button">Print this label</button>
+      </div>
+    </div>`;
+  }
+  if (it.photo) html += `<img src="${it.photo}" class="photo-preview" alt="">`;
+  html += `<div class="card"><h2>Details</h2><dl class="decoded">`;
+  for (const [k,v] of rows) if (v) html += `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`;
+  if (it.custom) for (const c of it.custom) if (c.key && c.value) html += `<dt>${escapeHtml(c.key)}</dt><dd>${escapeHtml(c.value)}</dd>`;
+  html += `</dl>`;
+  if (it.notes) html += `<div style="margin-top:12px;font-size:13.5px;color:var(--ink-2);"><strong>Notes:</strong><br>${escapeHtml(it.notes).replace(/\n/g,"<br>")}</div>`;
+  html += `</div><div class="card"><h2>Service history</h2>`;
+  if (it.service && it.service.length > 0) for (const s of it.service) html += `<div class="service-entry"><div class="date">${escapeHtml(s.date)}</div><div class="note">${escapeHtml(s.note)}</div></div>`;
+  else html += `<p style="color:var(--muted);font-size:13.5px;margin:0 0 10px;">No service entries.</p>`;
+  html += `<div class="row" style="margin-top:10px;gap:8px;"><input id="svcNote" placeholder="e.g. Replaced battery"><button class="primary small" id="btnAddSvc">Add entry</button></div></div>`;
+  html += `<div class="card"><h2>Actions</h2><div class="row"><button id="btnEditItem">Edit</button><span class="spacer"></span><button class="danger" id="btnDeleteItem">Delete</button></div></div>`;
+  $("detailBody").innerHTML = html;
+  showView("detail");
+  $("btnEditItem").addEventListener("click", () => editItem(id));
+  $("btnDeleteItem").addEventListener("click", () => confirmModal("Delete this device?", "This cannot be undone.", () => { items = items.filter(x => x.id !== id); saveItems(items); showView("inventory"); }));
+  $("btnAddSvc").addEventListener("click", () => { const n = $("svcNote").value.trim(); if (!n) return; if (!it.service) it.service = []; it.service.unshift({ date: new Date().toISOString().slice(0,10), note: n }); saveItems(items); showDetail(id); });
+  const printBtn = document.getElementById("btnPrintOne");
+  if (printBtn) printBtn.addEventListener("click", () => printLabels([it]));
+}
+$("btnBack").addEventListener("click", () => showView("inventory"));
+
+function clearForm() {
+  ["type","nickname","serial","model","modelname","year","cpu","ram","storage","condition","owner","location","purchaseDate","purchasePrice","notes"].forEach(k => { const el = $("fld-" + k); if (el) el.value = ""; });
+  $("fld-photo").value = ""; $("photoStatus").style.display = "none";
+  customFields = []; renderCustomFields(); editingId = null; pendingPhotoDataUrl = null;
+  // Pre-fill next asset tag for new device
+  $("fld-assetTag").value = nextAssetTag();
+}
+$("btnRegenTag").addEventListener("click", () => {
+  $("fld-assetTag").value = nextAssetTag();
+});
+function renderCustomFields() {
+  const host = $("customFieldsList");
+  host.innerHTML = customFields.map((f,i) => `<div class="custom-field-row"><input placeholder="Field name" data-idx="${i}" data-kind="key" value="${escapeHtml(f.key)}"><input placeholder="Value" data-idx="${i}" data-kind="value" value="${escapeHtml(f.value)}"><button class="small ghost" data-idx="${i}" data-kind="del">✕</button></div>`).join("");
+  host.querySelectorAll("input").forEach(inp => inp.addEventListener("input", e => { customFields[+e.target.dataset.idx][e.target.dataset.kind] = e.target.value; }));
+  host.querySelectorAll("button[data-kind='del']").forEach(btn => btn.addEventListener("click", e => { customFields.splice(+e.target.dataset.idx, 1); renderCustomFields(); }));
+}
+$("btnAddCustom").addEventListener("click", () => { customFields.push({ key:"", value:"" }); renderCustomFields(); });
+$("btnClearForm").addEventListener("click", clearForm);
+
+$("fld-photo").addEventListener("change", e => {
+  const file = e.target.files[0]; if (!file) { pendingPhotoDataUrl = null; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 1200, scale = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+      const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      pendingPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      showStatus("photoStatus", `Photo attached (${Math.round(pendingPhotoDataUrl.length / 1024)} KB)`, "ok");
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+function editItem(id) {
+  const it = items.find(x => x.id === id); if (!it) return;
+  editingId = id;
+  $("fld-assetTag").value = it.assetTag || "";
+  $("fld-type").value = it.type || "Other"; $("fld-nickname").value = it.nickname || "";
+  $("fld-serial").value = it.serial || ""; $("fld-model").value = it.modelNumber || "";
+  $("fld-modelname").value = it.modelName || ""; $("fld-year").value = it.year || "";
+  $("fld-cpu").value = it.cpu || ""; $("fld-ram").value = it.ram || "";
+  $("fld-storage").value = it.storage || ""; $("fld-condition").value = it.condition || "";
+  $("fld-owner").value = it.owner || ""; $("fld-location").value = it.location || "";
+  $("fld-purchaseDate").value = it.purchaseDate || ""; $("fld-purchasePrice").value = it.purchasePrice || "";
+  $("fld-notes").value = it.notes || "";
+  customFields = (it.custom || []).map(c => ({...c})); renderCustomFields();
+  pendingPhotoDataUrl = it.photo || null;
+  if (it.photo) showStatus("photoStatus", "Existing photo — replace by selecting new file.", "ok");
+  showView("add");
+}
+
+$("btnSave").addEventListener("click", () => {
+  let assetTag = $("fld-assetTag").value.trim().toUpperCase();
+  if (!assetTag) assetTag = nextAssetTag();
+  // Check for duplicate asset tags (excluding self when editing)
+  const dupe = items.find(x => x.assetTag === assetTag && x.id !== editingId);
+  if (dupe) {
+    showStatus("saveStatus", `Tag "${assetTag}" already used by ${dupe.nickname || dupe.modelName || "another device"}. Click ↻ to get next.`, "err");
+    return;
+  }
+  const record = {
+    id: editingId || ("d_" + Date.now() + "_" + Math.random().toString(36).slice(2,7)),
+    assetTag: assetTag,
+    type: $("fld-type").value, nickname: $("fld-nickname").value.trim(),
+    serial: $("fld-serial").value.trim().toUpperCase(), modelNumber: $("fld-model").value.trim().toUpperCase(),
+    modelName: $("fld-modelname").value.trim(), year: $("fld-year").value.trim(),
+    cpu: $("fld-cpu").value.trim(), ram: $("fld-ram").value.trim(),
+    storage: $("fld-storage").value.trim(), condition: $("fld-condition").value,
+    owner: $("fld-owner").value.trim(), location: $("fld-location").value.trim(),
+    purchaseDate: $("fld-purchaseDate").value, purchasePrice: $("fld-purchasePrice").value,
+    notes: $("fld-notes").value.trim(), custom: customFields.filter(c => c.key || c.value),
+    photo: pendingPhotoDataUrl, updatedAt: new Date().toISOString(),
+    service: (editingId ? (items.find(x => x.id === editingId)?.service || []) : [])
+  };
+  if (editingId) { const idx = items.findIndex(x => x.id === editingId); items[idx] = { ...items[idx], ...record }; }
+  else { record.createdAt = record.updatedAt; items.unshift(record); }
+  try { saveItems(items); showStatus("saveStatus", editingId ? "Saved changes." : `Device added as ${assetTag}.`, "ok"); clearForm(); setTimeout(() => { showView("inventory"); hideStatus("saveStatus"); }, 600); }
+  catch (e) { showStatus("saveStatus", "Save failed: " + e.message, "err"); }
+});
+
+$("btnDecode").addEventListener("click", doDecode);
+$("lookupInput").addEventListener("keydown", e => { if (e.key === "Enter") doDecode(); });
+function doDecode() {
+  const d = decodeSerial($("lookupInput").value);
+  const out = $("decodedOut");
+  if (d.raw.length === 0) { out.innerHTML = ""; return; }
+  let html = `<dl class="decoded"><dt>Serial</dt><dd style="font-family:monospace">${d.raw}</dd><dt>Factory</dt><dd class="${d.factory?'':'missing'}">${d.factory || "—"}</dd><dt>Year</dt><dd class="${d.year?'':'missing'}">${d.year ? d.year + " (" + d.yearHalf + ")" : "—"}</dd><dt>Week</dt><dd class="${d.week?'':'missing'}">${d.week || "—"}</dd><dt>Model code</dt><dd class="${d.modelCode?'':'missing'}" style="font-family:monospace">${d.modelCode || "—"}</dd></dl>`;
+  if (d.isRandomized) html += `<div class="status warn">2021+ randomized serial. Use AI lookup below or Apple Check Coverage.</div>`;
+  if (d.notes.length > 0 && !d.isRandomized) html += `<div class="status warn">${d.notes.join(" ")}</div>`;
+  out.innerHTML = html;
+}
+$("btnOpenApple").addEventListener("click", () => window.open("https://checkcoverage.apple.com/", "_blank", "noopener"));
+
+// ============================================================
+// GEMINI INTEGRATION
+// ============================================================
+const GEMINI_MODEL = "gemini-2.5-flash-lite";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
+// Client-side rate guard: free tier limit is 15 req/min for flash-lite.
+// We cap ourselves at 12/min to leave headroom and account for the 2-call lookup pipeline.
+// Note: previously had a client-side rate limiter here, but it caused false positives
+// (especially with the 2-call lookup pipeline). Google's server enforces real limits,
+// and our auto-retry on 429 handles the "wait and retry" case. Trusting the server.
+
+// Step 1 of two-step lookup: ground in real web search, return plain text findings.
+const SYSTEM_INSTRUCTIONS_RESEARCH = `You are an Apple device research assistant with access to Google Search. Your job is to identify an Apple device from a serial number, model number (A####), model identifier (e.g. MacBookPro16,1), or order number, and report what you find.
+
+PROCESS:
+1. Search Google for the identifier the user gives you.
+2. Prefer authoritative sources in this order: support.apple.com, apple.com, en.wikipedia.org, everymac.com.
+3. Cross-check at least two sources when possible.
+4. If your first search returns nothing useful, try alternate searches: just the model code (last 4 chars of a serial), the A#### number, or related terms.
+
+REPORT FORMAT (plain text, no JSON, no markdown):
+- State the device type and full model name on the first line.
+- Then list: model number (A####), model identifier, release year, processor options, RAM options, storage options, original launch price USD.
+- If multiple configurations of the same model existed, list each one.
+- End with a one-line confidence note: "Confidence: high/medium/low because <reason>".
+- If you genuinely cannot identify it after searching, say so plainly: "Could not identify after searching. Searched for: <queries>."
+
+RULES:
+- Never invent specs. If a source doesn't say it, don't claim it.
+- Apple serials don't directly encode model info — you have to look them up. The 4-char code at the end of pre-2021 serials sometimes appears on EveryMac pages.
+- Be concise. The user is going to read this and then a second model will extract structured fields from it.`;
+
+// Step 2 of two-step lookup: convert step-1 plain text into structured JSON.
+const SYSTEM_INSTRUCTIONS_EXTRACT = `You are a JSON extraction assistant. The user will give you a plain-text description of an Apple device that another assistant just researched. Convert it into a single JSON object with these exact keys:
+{
+  "found": true | false,
+  "confidence": "high" | "medium" | "low",
+  "type": "MacBook" | "iMac" | "Mac mini" | "Mac Pro" | "Mac Studio" | "iPhone" | "iPad" | "Apple Watch" | "AirPods" | "Other",
+  "modelName": "e.g. MacBook Pro 16-inch 2019" or null,
+  "modelNumber": "e.g. A2141" or null,
+  "modelIdentifier": "e.g. MacBookPro16,1" or null,
+  "year": "e.g. 2019" or null,
+  "cpu": "BASE config processor" or null,
+  "ram": "BASE config RAM" or null,
+  "storage": "BASE config storage" or null,
+  "configurationsAvailable": "one-line summary of other build options" or null,
+  "originalPriceUSD": "$2399" or null,
+  "notes": "one sentence of context" or null
+}
+
+RULES:
+1. If the source text says "could not identify" or similar, return {"found": false, "confidence": "low", "notes": <reason>}.
+2. Read the confidence statement in the source text. Use it directly.
+3. If the source mentions multiple build options, put the BASE in cpu/ram/storage and the rest in configurationsAvailable.
+4. Never invent values. If the source text doesn't mention a field, return null for it.
+5. Output only the JSON object. No prose. No markdown. No backticks.`;
+
+const SYSTEM_INSTRUCTIONS_CHAT = `You are an Apple device expert assistant with access to Google Search. The user is managing an inventory of Apple Macs, iPhones, iPads, Watches, and AirPods.
+
+When asked something specific (model details, prices, specs, comparisons), search the web first to ground your answer. Prefer support.apple.com, apple.com, en.wikipedia.org, everymac.com.
+Be concise — 2-5 sentences usually. Plain text, no markdown formatting, no bullet lists unless essential.
+If you don't know something with confidence even after searching, say so rather than guessing.
+If asked something unrelated to Apple devices, gently redirect.`;
+
+function getGeminiKey() {
+  return (settings.geminiKey || "").trim();
+}
+
+// Modes:
+//   { json: true }        - JSON output, no grounding (fast, no web search)
+//   { grounded: true }    - Plain text + Google Search grounding (slower, has web access)
+//   {} (default)          - Plain text, no grounding (chat)
+// keyOverride is only used by Test Connection.
+// Returns { text, sources } where sources is an array of {title, uri} from grounding.
+async function callGemini(systemInstructions, userMessage, options = {}, keyOverride = null) {
+  const key = (keyOverride !== null ? keyOverride : getGeminiKey()) || "";
+  if (!key) throw new Error("No Gemini API key configured. Add one in Settings.");
+
+  if (options.json && options.grounded) {
+    throw new Error("Internal error: JSON mode and grounding can't both be on for Gemini 2.5.");
+  }
+
+  // Pace ourselves to stay under Gemini's per-minute free tier limit.
+  // (Removed client-side guard — server-side 429 + auto-retry is more reliable.)
+
+  const body = {
+    contents: [{ role: "user", parts: [{ text: userMessage }] }],
+    systemInstruction: { parts: [{ text: systemInstructions }] },
+    generationConfig: {
+      temperature: options.json ? 0.1 : 0.4,
+      maxOutputTokens: options.grounded ? 2048 : 1024
+    }
+  };
+  if (options.json) {
+    body.generationConfig.responseMimeType = "application/json";
+  }
+  if (options.grounded) {
+    body.tools = [{ google_search: {} }];
+  }
+
+  let res;
+  try {
+    res = await fetch(GEMINI_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": key
+      },
+      body: JSON.stringify(body)
+    });
+  } catch (netErr) {
+    throw new Error("Network error reaching Gemini. Check your internet connection. (" + netErr.message + ")");
+  }
+
+  if (!res.ok) {
+    const errText = await res.text();
+    let errMsg = `Gemini API error (${res.status})`;
+    let retryAfterSec = null;
+    let isPerMinuteLimit = false;
+    let isDailyLimit = false;
+
+    try {
+      const errJson = JSON.parse(errText);
+      if (errJson.error?.message) errMsg += ": " + errJson.error.message;
+      // Parse retry hint: "Please retry in 29.41s" or RetryInfo block
+      const retryMatch = errText.match(/retry in ([\d.]+)\s*s/i);
+      if (retryMatch) retryAfterSec = Math.ceil(parseFloat(retryMatch[1]));
+      // Distinguish minute vs daily limit by the metric name
+      if (errText.includes("per_minute") || errText.includes("RPM") || (retryAfterSec !== null && retryAfterSec < 90)) {
+        isPerMinuteLimit = true;
+      } else if (errText.includes("per_day") || errText.includes("RPD") || (retryAfterSec !== null && retryAfterSec > 600)) {
+        isDailyLimit = true;
+      }
+    } catch {
+      errMsg += ": " + errText.slice(0, 200);
+    }
+
+    if (res.status === 429) {
+      // Auto-retry once for per-minute rate limit (short wait)
+      if (isPerMinuteLimit && retryAfterSec !== null && retryAfterSec <= 60 && !options._isRetry) {
+        await new Promise(r => setTimeout(r, (retryAfterSec + 1) * 1000));
+        return callGemini(systemInstructions, userMessage, { ...options, _isRetry: true }, keyOverride);
+      }
+      // Otherwise surface a clearer message
+      if (isPerMinuteLimit) {
+        errMsg = `Per-minute rate limit hit (Gemini free tier allows ~15 req/min). Wait ${retryAfterSec || 30} seconds and try again.`;
+      } else if (isDailyLimit) {
+        errMsg = `Daily quota exceeded (1,000 free requests/day). Resets at midnight Pacific time.`;
+      } else {
+        errMsg = `Rate limit hit. ${retryAfterSec ? `Retry in ${retryAfterSec}s.` : "Wait a moment and try again."}`;
+      }
+    }
+    if (res.status === 400 && errText.includes("API_KEY_INVALID")) errMsg = "Gemini rejected the API key. Check it's pasted correctly in Settings.";
+    if (res.status === 403) errMsg += "  [Key may be missing permissions or the model isn't enabled for your account.]";
+    throw new Error(errMsg);
+  }
+
+  const data = await res.json();
+  const candidate = data.candidates?.[0];
+  const finishReason = candidate?.finishReason;
+
+  if (finishReason && !["STOP", "MAX_TOKENS"].includes(finishReason)) {
+    throw new Error(`Gemini blocked the response (reason: ${finishReason}). Try rephrasing your query.`);
+  }
+
+  // Concatenate all text parts (grounded responses can have multiple)
+  const parts = candidate?.content?.parts || [];
+  const text = parts.map(p => p.text || "").filter(Boolean).join("");
+  if (!text) {
+    if (data.promptFeedback?.blockReason) {
+      throw new Error(`Gemini blocked the prompt: ${data.promptFeedback.blockReason}`);
+    }
+    throw new Error("Empty response from Gemini.");
+  }
+
+  // Extract grounding sources (web URLs Gemini consulted)
+  const sources = [];
+  const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+  for (const c of chunks) {
+    if (c.web?.uri) sources.push({ title: c.web.title || c.web.uri, uri: c.web.uri });
+  }
+
+  return { text, sources };
+}
+
+function parseGeminiJson(text) {
+  // Strip markdown fences if Gemini ignores instructions
+  let cleaned = text.trim();
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "");
+  // Find first { and last }
+  const first = cleaned.indexOf("{");
+  const last = cleaned.lastIndexOf("}");
+  if (first !== -1 && last !== -1) cleaned = cleaned.slice(first, last + 1);
+  return JSON.parse(cleaned);
+}
+
+// ----- Apple's own (free, no-auth) model-name endpoint -----
+// support-sp.apple.com/sp/product is the same endpoint About-This-Mac uses.
+// Pass the last 3 chars (11-char serials) or last 4 chars (12+ char serials) as ?cc=
+// Returns XML: <configCode>MacBook Pro (Retina, 15-inch, Mid 2015)</configCode>
+//
+// Two attempts: direct, then CORS proxy fallback (some browsers block the direct call).
+async function appleModelNameFromSerial(serial) {
+  const s = String(serial || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{10,14}$/.test(s)) return null;
+
+  // Apple's documented split: 12-char => last 4, 11-char => last 3, randomized 10/13/14 => last 4
+  const cc = (s.length === 11) ? s.slice(-3) : s.slice(-4);
+  const url = `https://support-sp.apple.com/sp/product?cc=${encodeURIComponent(cc)}&lang=en_US`;
+
+  // Attempt 1: direct fetch (works if Apple sends CORS headers, or in any non-browser context)
+  try {
+    const res = await fetch(url, { method: "GET" });
+    if (res.ok) {
+      const xml = await res.text();
+      const name = extractConfigCode(xml);
+      if (name) return { name, source: "apple", code: cc };
+    }
+  } catch (corsOrNetwork) {
+    // Fall through to proxy attempt
+  }
+
+  // Attempt 2: route through a public CORS proxy. Apple URL only.
+  // We use api.allorigins.win because it's been around for years, no signup, no key.
+  try {
+    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+    const res = await fetch(proxyUrl);
+    if (!res.ok) return null;
+    const wrapper = await res.json();
+    const xml = wrapper && wrapper.contents;
+    if (!xml) return null;
+    const name = extractConfigCode(xml);
+    if (name) return { name, source: "apple-via-proxy", code: cc };
+  } catch (proxyErr) {
+    return null;
+  }
+
+  return null;
+}
+
+function extractConfigCode(xml) {
+  if (!xml) return null;
+  // <configCode>NAME</configCode>
+  const m = xml.match(/<configCode>\s*([^<]+?)\s*<\/configCode>/i);
+  if (!m) return null;
+  const name = m[1].trim();
+  // Apple returns this when the code is unknown
+  if (!name || /^cpu name$/i.test(name) || name.toLowerCase() === "cpu name") return null;
+  return name;
+}
+
+// ----- Two-step grounded lookup -----
+// Step 1: search web with grounding -> get plain-text findings + sources.
+// Step 2: extract findings into structured JSON.
+// Returns { result: parsedJson, sources: [{title,uri}], rawResearch: string, appleResolution: string|null }.
+async function twoStepLookup(identifier) {
+  // Pre-step: if it looks like a serial number, ask Apple's own endpoint for the model name.
+  // Serials are 10-14 chars, all alphanumeric, no other format markers like "A####".
+  const looksLikeSerial = /^[A-Z0-9]{10,14}$/.test(identifier) && !/^A\d{4,5}$/.test(identifier);
+  let appleResolution = null;
+  let researchInput = identifier;
+
+  if (looksLikeSerial) {
+    try {
+      const apple = await appleModelNameFromSerial(identifier);
+      if (apple && apple.name) {
+        appleResolution = apple.name;
+        // Hand Gemini both — the resolved name (which it CAN search for) and the original serial (for context)
+        researchInput = `${apple.name} (serial: ${identifier})`;
+      }
+    } catch (appleErr) {
+      // Apple endpoint failed — fall back to giving Gemini the bare serial.
+    }
+  }
+
+  // Step 1: research (grounded)
+  const researchPrompt = appleResolution
+    ? `Apple's own product database resolved the serial ${identifier} to: ${appleResolution}.\n\nSearch the web for full specifications of this device. Report what you find following the format in your instructions.`
+    : `Identify this Apple device: ${identifier}\n\nSearch the web for it and report what you find following the format in your instructions.`;
+  const step1 = await callGemini(SYSTEM_INSTRUCTIONS_RESEARCH, researchPrompt, { grounded: true });
+
+  // If step 1 explicitly said no, save the second call
+  const lower = step1.text.toLowerCase();
+  if (lower.includes("could not identify") || lower.includes("unable to identify") || lower.includes("no information found")) {
+    return {
+      result: { found: false, confidence: "low", notes: step1.text.split("\n")[0].slice(0, 200) },
+      sources: step1.sources,
+      rawResearch: step1.text,
+      appleResolution
+    };
+  }
+
+  // Step 2: extract to JSON (no grounding, JSON mode)
+  const extractPrompt = `Convert the following research findings into the required JSON object:\n\n---\n${step1.text}\n---\n\nReturn only the JSON object.`;
+  const step2 = await callGemini(SYSTEM_INSTRUCTIONS_EXTRACT, extractPrompt, { json: true });
+
+  let parsed;
+  try {
+    parsed = parseGeminiJson(step2.text);
+  } catch (parseErr) {
+    throw new Error("Couldn't parse extraction step. Raw: " + step2.text.slice(0, 200));
+  }
+
+  return { result: parsed, sources: step1.sources, rawResearch: step1.text, appleResolution };
+}
+
+// ----- AI Lookup (in Lookup tab) -----
+$("btnAILookup").addEventListener("click", doAILookup);
+$("aiLookupInput").addEventListener("keydown", e => { if (e.key === "Enter") doAILookup(); });
+
+async function doAILookup() {
+  const raw = $("aiLookupInput").value.trim();
+  const out = $("aiLookupOut");
+  if (!raw) return;
+
+  // Normalize: uppercase, strip whitespace
+  const input = raw.toUpperCase().replace(/\s+/g, "");
+  // Reflect normalization back to the input box so the user sees what we sent
+  $("aiLookupInput").value = input;
+
+  // Local sanity check before burning an API call
+  const validation = validateAppleIdentifier(input);
+  if (!validation.ok) {
+    out.innerHTML = `<div class="status warn">${escapeHtml(validation.message)}</div>`;
+    return;
+  }
+
+  if (!getGeminiKey()) {
+    out.innerHTML = `<div class="status warn">Add your Gemini key in Settings first.</div>`;
+    return;
+  }
+  out.innerHTML = `<div class="status info">🍎 Asking Apple to identify the serial, then searching the web for full specs…</div>`;
+  $("btnAILookup").disabled = true;
+  try {
+    const { result, sources, rawResearch, appleResolution } = await twoStepLookup(input);
+    renderLookupResult(result, input, sources, rawResearch, appleResolution);
+  } catch (e) {
+    out.innerHTML = `<div class="status err">Lookup failed: ${escapeHtml(e.message)}</div>`;
+  } finally {
+    refreshAIButtons();
+  }
+}
+
+// Local validator — catches typos before we waste an API call
+function validateAppleIdentifier(s) {
+  if (!s) return { ok: false, message: "Type something first." };
+
+  // Allow A#### model numbers (Apple physical model number)
+  if (/^A\d{4,5}$/.test(s)) return { ok: true, kind: "modelNumber" };
+
+  // Allow Apple model identifiers like MacBookPro16,1 or iPhone15,2
+  if (/^[A-Z][A-Z]+\d+,\d+$/i.test(s)) return { ok: true, kind: "modelIdentifier" };
+
+  // Allow free-text model names (3+ chars with at least one letter, contains a digit or "Pro"/"Air"/"Mini")
+  if (s.length >= 4 && /[A-Z]/.test(s) && (/\d/.test(s) || /(PRO|AIR|MINI|MAX|STUDIO|IMAC|IPHONE|IPAD|WATCH)/i.test(s)) && !/^[A-Z0-9]{10,14}$/.test(s)) {
+    return { ok: true, kind: "name" };
+  }
+
+  // Serial number checks — real Apple serials are 11-12 chars, all caps, A-Z + 0-9
+  // Apple excludes some letters to avoid confusion with digits
+  if (s.length >= 10 && s.length <= 14 && /^[A-Z0-9]+$/.test(s)) {
+    // Looks like it could be a serial. Check for obviously-not-Apple chars.
+    // Apple serials skip B, I, O (positions vary). We'll allow them but warn on impossible patterns.
+    if (s.startsWith("CO2")) {
+      return { ok: false, message: `"${s}" starts with CO2 (letter O). Apple serials start with C02 (zero). Did you mean C02${s.slice(3)}?` };
+    }
+    return { ok: true, kind: "serial" };
+  }
+
+  // Fallback: contains lowercase or invalid chars — most common typo
+  if (/[a-z]/.test(s)) {
+    return { ok: false, message: `"${s}" contains lowercase letters but Apple identifiers are all uppercase. Try retyping in CAPS.` };
+  }
+  if (s.length < 10) {
+    return { ok: false, message: `"${s}" is too short. Apple serials are 11-12 characters; model numbers look like A2141.` };
+  }
+  if (s.length > 14) {
+    return { ok: false, message: `"${s}" is too long. Apple serials are 11-12 characters.` };
+  }
+
+  // Allow it through anyway and let Gemini try — better to be permissive on edge cases
+  return { ok: true, kind: "unknown" };
+}
+
+function renderLookupResult(r, input, sources, rawResearch, appleResolution) {
+  const out = $("aiLookupOut");
+
+  // Show Apple's authoritative resolution as a banner above the result, when present
+  let appleBanner = "";
+  if (appleResolution) {
+    appleBanner = `<div class="status ok" style="margin-bottom:14px;">🍎 <strong>Apple confirmed:</strong> ${escapeHtml(appleResolution)} <span style="opacity:0.7;font-size:11px;">(from support-sp.apple.com — same source About-This-Mac uses)</span></div>`;
+  }
+
+  if (!r.found) {
+    let html = appleBanner;
+    html += `<div class="status warn">Couldn't identify "${escapeHtml(input)}" beyond Apple's basic name. ${r.notes ? escapeHtml(r.notes) : "Try the model number from the back of the device."}</div>`;
+    if (sources && sources.length > 0) html += renderSources(sources);
+    if (rawResearch) html += renderRawDetails(rawResearch);
+    out.innerHTML = html;
+    return;
+  }
+  const conf = { high: "✓ high confidence", medium: "~ medium confidence", low: "? low confidence" }[r.confidence] || r.confidence;
+  let html = appleBanner;
+  html += `<dl class="decoded">`;
+  const rows = [["Type", r.type], ["Model name", r.modelName], ["Model number", r.modelNumber], ["Model identifier", r.modelIdentifier], ["Year", r.year], ["Processor", r.cpu], ["RAM", r.ram], ["Storage", r.storage], ["Original price", r.originalPriceUSD]];
+  for (const [k, v] of rows) if (v) html += `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`;
+  html += `</dl>`;
+  if (r.configurationsAvailable) html += `<p style="font-size:12.5px;color:var(--muted);margin:8px 0 0;"><strong>Other configs:</strong> ${escapeHtml(r.configurationsAvailable)}</p>`;
+  if (r.notes) html += `<p style="font-size:12.5px;color:var(--muted);margin:8px 0 0;">${escapeHtml(r.notes)}</p>`;
+  html += `<div class="row" style="margin-top:14px;"><span style="font-size:11px;color:var(--muted);">${conf}</span><span class="spacer"></span><button class="primary small" id="btnUseInForm">Use these in Add Device</button></div>`;
+  if (sources && sources.length > 0) html += renderSources(sources);
+  if (rawResearch) html += renderRawDetails(rawResearch);
+  out.innerHTML = html;
+  $("btnUseInForm").addEventListener("click", () => {
+    if (r.type) $("fld-type").value = r.type;
+    if (input && /^[A-Z0-9]{10,14}$/i.test(input)) $("fld-serial").value = input.toUpperCase();
+    if (r.modelNumber) $("fld-model").value = r.modelNumber;
+    if (r.modelName) $("fld-modelname").value = r.modelName;
+    if (r.year) $("fld-year").value = String(r.year);
+    if (r.cpu) $("fld-cpu").value = r.cpu;
+    if (r.ram) $("fld-ram").value = r.ram;
+    if (r.storage) $("fld-storage").value = r.storage;
+    if (r.originalPriceUSD) $("fld-purchasePrice").value = String(r.originalPriceUSD).replace(/[^\d.]/g, "");
+    showView("add");
+    showStatus("autoFillStatus", "Filled from AI lookup. Review and edit before saving.", "ok");
+  });
+}
+
+function renderSources(sources) {
+  if (!sources || sources.length === 0) return "";
+  const items = sources.slice(0, 6).map(s => `<li><a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener" style="color:var(--teal);font-size:12px;">${escapeHtml(s.title || s.uri).slice(0, 90)}</a></li>`).join("");
+  return `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);"><div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Sources consulted</div><ul style="margin:0;padding-left:18px;">${items}</ul></div>`;
+}
+
+function renderRawDetails(text) {
+  if (!text) return "";
+  return `<details style="margin-top:10px;"><summary style="cursor:pointer;font-size:12px;color:var(--muted);">Show raw research output</summary><pre style="font-family:monospace;font-size:11.5px;white-space:pre-wrap;background:rgba(0,0,0,0.25);padding:10px 12px;border-radius:8px;margin-top:8px;color:var(--ink-2);max-height:300px;overflow-y:auto;">${escapeHtml(text)}</pre></details>`;
+}
+
+// ----- Auto-fill button (in Add Device form) -----
+$("btnAutoFill").addEventListener("click", async () => {
+  const serialRaw = $("fld-serial").value.trim();
+  const modelNumRaw = $("fld-model").value.trim();
+  const queryRaw = serialRaw || modelNumRaw;
+  if (!queryRaw) {
+    showStatus("autoFillStatus", "Type a serial or model number first.", "warn");
+    return;
+  }
+
+  // Normalize: uppercase, strip whitespace
+  const query = queryRaw.toUpperCase().replace(/\s+/g, "");
+  // Reflect normalization back to the field
+  if (serialRaw) $("fld-serial").value = query;
+  else if (modelNumRaw) $("fld-model").value = query;
+
+  // Local sanity check
+  const validation = validateAppleIdentifier(query);
+  if (!validation.ok) {
+    showStatus("autoFillStatus", validation.message, "warn");
+    return;
+  }
+
+  if (!getGeminiKey()) {
+    showStatus("autoFillStatus", "Add your Gemini key in Settings first.", "warn");
+    return;
+  }
+  const btn = $("btnAutoFill");
+  btn.disabled = true;
+  showStatus("autoFillStatus", "🍎 Asking Apple, then searching the web…", "info", true);
+  try {
+    const { result: r, appleResolution } = await twoStepLookup(query);
+    if (!r.found) {
+      const hint = appleResolution ? ` (Apple says it's a ${appleResolution} but we couldn't find specs.)` : "";
+      showStatus("autoFillStatus", `Couldn't fully identify "${query}". ${r.notes || "Try a different identifier."}${hint}`, "warn");
+      return;
+    }
+    if (r.type) $("fld-type").value = r.type;
+    if (r.modelNumber && !$("fld-model").value) $("fld-model").value = r.modelNumber;
+    if (r.modelName) $("fld-modelname").value = r.modelName;
+    if (r.year) $("fld-year").value = String(r.year);
+    if (r.cpu) $("fld-cpu").value = r.cpu;
+    if (r.ram) $("fld-ram").value = r.ram;
+    if (r.storage) $("fld-storage").value = r.storage;
+    if (r.originalPriceUSD && !$("fld-purchasePrice").value) $("fld-purchasePrice").value = String(r.originalPriceUSD).replace(/[^\d.]/g, "");
+    const confLabel = { high: "high", medium: "medium", low: "low" }[r.confidence] || "unknown";
+    showStatus("autoFillStatus", `Filled (${confLabel} confidence). Review fields before saving.`, "ok");
+  } catch (e) {
+    showStatus("autoFillStatus", "Lookup failed: " + e.message, "err");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ----- Chat -----
+const chatHistory = [];
+$("btnChat").addEventListener("click", doChat);
+$("chatInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); doChat(); } });
+$("btnClearChat").addEventListener("click", () => { chatHistory.length = 0; renderChat(); });
+
+async function doChat() {
+  const msg = $("chatInput").value.trim();
+  if (!msg) return;
+  if (!getGeminiKey()) {
+    chatHistory.push({ role: "system", text: "Add your Gemini key in Settings first." });
+    renderChat();
+    return;
+  }
+  chatHistory.push({ role: "user", text: msg });
+  $("chatInput").value = "";
+  renderChat();
+  $("btnChat").disabled = true;
+  try {
+    const context = chatHistory.slice(-8).map(m => `${m.role === "user" ? "User" : "Assistant"}: ${m.text}`).join("\n\n");
+    const { text, sources } = await callGemini(SYSTEM_INSTRUCTIONS_CHAT, context + "\n\nAssistant:", { grounded: true });
+    chatHistory.push({ role: "assistant", text: text.trim(), sources });
+  } catch (e) {
+    chatHistory.push({ role: "system", text: "Error: " + e.message });
+  } finally {
+    renderChat();
+    refreshAIButtons();
+  }
+}
+
+function renderChat() {
+  const log = $("chatLog");
+  if (chatHistory.length === 0) {
+    log.innerHTML = `<div style="color:var(--muted);font-style:italic;">No messages yet. Try asking "what's the difference between MacBook Air M1 and M2?"</div>`;
+    return;
+  }
+  log.innerHTML = chatHistory.map(m => {
+    const color = m.role === "user" ? "var(--teal)" : m.role === "system" ? "var(--warn)" : "var(--ink-2)";
+    const label = m.role === "user" ? "You" : m.role === "system" ? "System" : "Assistant";
+    let srcHtml = "";
+    if (m.sources && m.sources.length > 0) {
+      const links = m.sources.slice(0, 4).map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener" style="color:var(--teal);font-size:10.5px;margin-right:8px;">${escapeHtml((s.title || s.uri).slice(0, 50))}</a>`).join("");
+      srcHtml = `<div style="margin-top:4px;font-size:10.5px;color:var(--muted);">Sources: ${links}</div>`;
+    }
+    return `<div style="margin-bottom:14px;"><div style="color:${color};font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">${label}</div><div style="white-space:pre-wrap;">${escapeHtml(m.text)}</div>${srcHtml}</div>`;
+  }).join("");
+  log.scrollTop = log.scrollHeight;
+}
+
+// ----- Settings: Gemini -----
+$("fld-gemini").value = settings.geminiKey || "";
+function updateGeminiBadge() {
+  const has = !!getGeminiKey();
+  const badge = $("geminiBadge");
+  badge.textContent = has ? "✓ configured" : "not configured";
+  badge.classList.toggle("warn", !has);
+  $("aiStatusLabel").textContent = has ? "ready" : "configure key in Settings";
+  refreshAIButtons();
+}
+function refreshAIButtons() {
+  const has = !!getGeminiKey();
+  $("btnAILookup").disabled = !has;
+  $("btnChat").disabled = !has;
+}
+
+$("btnSaveGemini").addEventListener("click", () => {
+  settings.geminiKey = $("fld-gemini").value.trim();
+  saveSettings(settings);
+  showStatus("geminiStatus", settings.geminiKey ? "Gemini key saved." : "Gemini key cleared.", "ok");
+  updateGeminiBadge();
+});
+
+$("btnTestGemini").addEventListener("click", async () => {
+  const typed = $("fld-gemini").value.trim();
+  if (!typed) { showStatus("geminiStatus", "Paste a key first, then test.", "warn"); return; }
+  $("btnTestGemini").disabled = true;
+  showStatus("geminiStatus", "Testing connection to Gemini…", "info", true);
+  try {
+    const { text } = await callGemini("Reply with exactly the word OK and nothing else.", "Test", {}, typed);
+    if (text.trim().toUpperCase().startsWith("OK")) {
+      showStatus("geminiStatus", "✓ Connection works. Click Save to keep this key.", "ok");
+    } else {
+      showStatus("geminiStatus", "Got a response but unexpected: \"" + text.slice(0, 80) + "\". Key seems valid — click Save.", "ok");
+    }
+  } catch (e) {
+    showStatus("geminiStatus", "Test failed: " + e.message, "err");
+  } finally {
+    $("btnTestGemini").disabled = false;
+  }
+});
+
+// ----- Settings: EveryMac (kept for future) -----
+
+$("fld-apikey").value = settings.everyMacKey || "";
+$("btnSaveApiKey").addEventListener("click", () => { settings.everyMacKey = $("fld-apikey").value.trim(); saveSettings(settings); showStatus("settingsStatus", settings.everyMacKey ? "API key saved." : "API key cleared.", "ok"); });
+$("fld-tagPrefix").value = settings.tagPrefix || DEFAULT_TAG_PREFIX;
+$("btnSaveTagPrefix").addEventListener("click", () => {
+  const v = $("fld-tagPrefix").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  settings.tagPrefix = v || DEFAULT_TAG_PREFIX;
+  $("fld-tagPrefix").value = settings.tagPrefix;
+  saveSettings(settings);
+  showStatus("settingsStatus", `Prefix saved as "${settings.tagPrefix}". New devices will use it.`, "ok");
+});
+$("btnClearAll").addEventListener("click", () => confirmModal("Delete everything?", "All devices, photos, and service history will be erased.", () => { items = []; saveItems(items); showStatus("settingsStatus", "All data cleared.", "ok"); }));
+
+function doExport() {
+  const blob = { version: 1, exportedAt: new Date().toISOString(), items: items, settings: { ...settings, everyMacKey: undefined } };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(blob, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a"); a.href = url;
+  a.download = "inventory-backup-" + new Date().toISOString().slice(0,10) + ".json"; a.click();
+  URL.revokeObjectURL(url);
+}
+$("btnExport").addEventListener("click", doExport); $("btnExport2").addEventListener("click", doExport);
+function doImport() { $("restoreFile").click(); }
+$("btnImport").addEventListener("click", doImport); $("btnImport2").addEventListener("click", doImport);
+$("restoreFile").addEventListener("change", e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data.items || !Array.isArray(data.items)) throw new Error("Invalid backup file.");
+      confirmModal("Restore from backup?", `Replace current ${items.length} device(s) with ${data.items.length} from backup?`, () => { items = data.items; saveItems(items); showStatus("settingsStatus", "Restored " + items.length + " device(s).", "ok"); renderList(); });
+    } catch (err) { alert("Couldn't read that file: " + err.message); }
+  };
+  reader.readAsText(file); e.target.value = "";
+});
+
+function confirmModal(title, message, onOk) {
+  $("modalTitle").textContent = title; $("modalMessage").textContent = message;
+  $("modalBackdrop").classList.add("show");
+  const cleanup = () => { $("modalBackdrop").classList.remove("show"); $("modalConfirm").onclick = null; $("modalCancel").onclick = null; };
+  $("modalConfirm").onclick = () => { cleanup(); onOk(); };
+  $("modalCancel").onclick = cleanup;
+}
+function showStatus(id, msg, kind, persistent) { const el = $(id); el.textContent = msg; el.className = "status " + (kind || ""); el.style.display = "block"; clearTimeout(el._t); if (!persistent) el._t = setTimeout(() => el.style.display = "none", 3500); }
+function hideStatus(id) { $(id).style.display = "none"; }
+
+renderList();
+updateGeminiBadge();
+renderChat();
+})();
+</script>
+</body>
+</html>
